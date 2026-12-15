@@ -4,6 +4,24 @@ import { read, load } from './load.js';
 
 const html = read('index.html');
 
+test('ヘルプの余白では閉じず、枠外なら閉じる。背面のスクロールを止める', async () => {
+  const handler = read('script.js').match(/dialog\.addEventListener\('click', \(e\) => \{([\s\S]*?)\n    \}\);/)[1];
+  const vm = await import('node:vm');
+  let closed = 0;
+  const dialog = {
+    getBoundingClientRect: () => ({ left: 12, top: 20, right: 308, bottom: 300 }),
+    close: () => { closed++; }
+  };
+  const click = vm.runInNewContext('(e) => {' + handler + '}', { dialog });
+  click({ target: dialog, clientX: 14, clientY: 22 });
+  click({ target: {}, clientX: 5, clientY: 5 });
+  assert.equal(closed, 0);
+  click({ target: dialog, clientX: 4, clientY: 50 });
+  click({ target: dialog, clientX: 50, clientY: 301 });
+  assert.equal(closed, 2);
+  assert.match(read('style.css'), /html:has\(\.help-dialog\[open\]\)\s*\{\s*overflow: hidden/);
+});
+
 test('CSP: インラインのスクリプト・スタイルを許さず、外部へつながない。meta で効かない指定は書かない', () => {
   const m = html.match(/http-equiv="Content-Security-Policy"\s+content="([^"]+)"/);
   assert.ok(m);
