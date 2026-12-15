@@ -530,7 +530,12 @@ input[type="text"] {
   color: var(--text);
 }
 
+html:has(.help-dialog[open]) {
+  overflow: hidden;
+}
+
 .help-dialog {
+  overscroll-behavior: contain;
   max-width: min(600px, calc(100vw - 32px));
   border: 1px solid var(--border);
   border-radius: 12px;

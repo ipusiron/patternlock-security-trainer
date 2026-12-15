@@ -737,7 +737,11 @@
     });
     $('helpClose').addEventListener('click', () => dialog.close());
     dialog.addEventListener('click', (e) => {
-      if (e.target === dialog) dialog.close();
+      if (e.target !== dialog) return;
+      // 余白と背景はどちらも dialog がクリック対象になる。枠の外だけで閉じる。
+      const rect = dialog.getBoundingClientRect();
+      if (e.clientX < rect.left || e.clientX >= rect.right ||
+          e.clientY < rect.top || e.clientY >= rect.bottom) dialog.close();
     });
     dialog.addEventListener('close', () => {
       if (opener) opener.focus();
